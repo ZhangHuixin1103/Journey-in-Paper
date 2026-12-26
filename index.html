@@ -1,0 +1,158 @@
+<!doctype html><html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>A Journey in Paper | 28 Stops</title>
+<style>
+:root{--teal:#194348;--red:#a43b25;--line:#cfbd98;--paper:#fff8e6;--serif:Baskerville,Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:#f6eedc;color:var(--teal);font:15px/1.6 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{max-width:1480px;width:94%;margin:0 auto;padding:24px 0 34px}
+header,footer,.ticket,.steps,.selector,.rack div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-top:3px solid;padding:19px 0 22px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font:700 clamp(31px,3.25vw,54px)/1.1 var(--serif);letter-spacing:.005em}
+h1 span{font:italic 51% Baskerville,serif;letter-spacing:0;color:var(--red);margin-left:14px}
+h2{font:bold 24px/1.35 var(--serif)}a,button{color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+button{border:0;padding:0;background:none}a:hover,button:hover{color:var(--red)}
+button:focus-visible,a:focus-visible{outline:3px solid #c06632;outline-offset:2px}
+.small{font:600 13px/1.3 Baskerville,Georgia,serif;letter-spacing:.12em}
+.headright{text-align:right;font:16px/1.6 var(--serif)}.headright b{display:block;color:var(--red)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(305px,28%,390px);gap:26px}
+.reel{border:1px solid #173f43;background:var(--teal);box-shadow:4px 5px 0 #cbb892;align-self:start}
+video{display:block;width:100%;aspect-ratio:16/9;background:#153c40}
+.ticket{padding:17px 22px;border-top:1px solid #c0a569;color:var(--paper)}
+.ticket small{color:#efcd84;font-size:13px;letter-spacing:.06em}
+.steps{gap:20px;flex-shrink:0}.steps button{color:var(--paper);padding:6px 0;font-size:14px}
+.steps button:hover{color:#ffcd78}.steps button:disabled{opacity:.4;cursor:default}
+aside{position:relative;min-height:360px;border:1px solid var(--line);background:var(--paper)}
+.side{position:absolute;inset:0;display:flex;flex-direction:column}
+.selector{margin:0 15px;padding:14px 1px 12px;border-bottom:2px solid var(--teal)}
+.selector strong{font:bold 21px var(--serif)}
+select{font:13px -apple-system,sans-serif;color:var(--teal);border:1px solid var(--line);padding:5px;background:transparent}
+#route{overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;flex:1}
+.row{width:100%;text-align:left;position:relative;gap:13px;border-bottom:1px dashed var(--line);padding:12px 16px}
+.row b{font:600 17px/1.15 var(--serif)}.row small{display:block;font-size:12px;opacity:.81}.go{margin-left:auto;font-size:11px;color:var(--red);opacity:0}.row:is(:hover,:focus-visible,[aria-current=true]) .go{opacity:1}
+.seal{display:grid;place-items:center;border-radius:50%;border:1px solid;color:var(--red);width:33px;height:33px;font:bold 12px Baskerville,serif;flex-shrink:0}
+.row[aria-current=true]{background:#efdcb3;color:#82321e;box-shadow:inset 4px 0 var(--red)}
+.row[aria-current=true] .seal{background:var(--red);color:var(--paper);border-color:var(--red)}
+.bar{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:21px;font-size:14px}
+.bar button,.bar a,footer a,.rack a{border-bottom:1px solid #bfa370}
+.bar label{margin-left:auto;cursor:pointer}.bar input{accent-color:var(--red)}
+.albumhead{margin:32px 0 18px;border-top:3px double var(--teal);padding-top:18px}
+.albumhead small{font-size:14px;color:#78633f}
+#cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.rack{padding:8px 8px 12px;background:var(--paper);border:1px solid var(--line);box-shadow:2px 3px 0 #dfd0b1}
+.rack button{width:100%;display:block}.rack div{padding:10px 4px 0;font-size:13px}
+.rack img{width:100%;aspect-ratio:16/9;display:block}
+.rack b{font:bold 17px var(--serif)}.rack a{color:var(--red)}.rack button:hover{outline:2px solid var(--red)}
+footer{border-top:1px solid var(--teal);margin-top:35px;padding-top:15px;font-size:13px;flex-wrap:wrap}
+@media(max-width:1020px){.steps{gap:12px}#cards{grid-template-columns:repeat(3,1fr);gap:14px}.layout{gap:17px}.ticket{padding:13px}h2{font-size:20px}}
+@media(max-width:820px){.layout{display:block}aside{margin-top:22px;min-height:310px}#cards{grid-template-columns:repeat(2,1fr)}.headright{display:none}header{padding:15px 0}.ticket{flex-wrap:wrap}.bar{gap:12px}.bar label{margin:0}main{padding-top:14px}.rack div{gap:4px;flex-wrap:wrap}.rack b{font-size:15px}.steps{margin-left:auto}}
+@media(max-width:430px){h1 span{font-size:53%;display:block;margin:7px 0}.albumhead small{display:none}.rack{padding:5px}.rack div{padding:6px 0}.rack a{font-size:12px}.rack b{font-size:14px}.small{font-size:11px}}
+#track{font:italic 17px/1.3 var(--serif);color:#f8da98;padding-top:4px}.rack small{display:block;color:#805f3c;font:italic 16px/1.3 var(--serif);padding:3px 4px}
+.rack a{white-space:nowrap}.ticket h2{font-size:clamp(19px,2.1vw,27px)}.row small{margin-top:4px}.selector select{max-width:53%}
+@media(max-width:600px){.ticket{gap:6px}.steps{gap:24px}.albumhead{flex-wrap:wrap}h1 span{display:block;margin:7px 0 0}#cards{gap:11px}.rack small{font-size:14px}}
+@media(max-width:370px){#cards{grid-template-columns:1fr}}
+
+.drives{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:26px 0 0}
+.drive{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:var(--paper);border:1px solid var(--line);padding:16px 20px}
+.drive span{font:600 12px/1.35 -apple-system,Arial,sans-serif;color:var(--red);text-transform:uppercase;letter-spacing:.09em}
+.drive h2{font-size:24px}.actions{display:flex;align-items:center;gap:16px;font-size:14px}
+.actions button,.actions a{border-bottom:1px solid #bf995e}.actions button{color:var(--red)}
+@media(max-width:820px){.drives{grid-template-columns:1fr;gap:10px}.drive h2{font-size:21px}.drive{padding:12px 15px}}
+.player-note{color:var(--paper);padding:12px 20px}.player-note button{color:#ffcd78;margin-left:12px;text-decoration:underline}
+.bar select{font-size:14px;border-radius:3px;max-width:100%}.row .seal{min-width:33px}
+@media(max-width:500px){.steps{margin-left:0}.bar{gap:12px}.selector select{max-width:59%}.row{padding:11px 13px}.drive{padding:14px}.steps button{padding:9px 0}}
+</style></head>
+<body><main>
+<header><h1>A Journey <i>in Paper</i><span>From College Station</span></h1><div class="headright"><b class="small">BY ROAD &amp; AIR</b>28 stops across the United States</div></header>
+<div class="layout">
+<section>
+<div class="reel">
+<video id="film" controls playsinline preload="metadata" poster="Postcards/Cover.jpg" aria-label="A Journey in Paper, full film"></video><div class="player-note" role="status" hidden></div>
+<div class="ticket">
+<div><small id="caption"></small><h2 id="title"></h2><div id="track"></div></div>
+<div class="steps"><button id="back">← Previous</button><button id="next">Next →</button></div>
+</div>
+</div>
+<div class="bar"><button id="restart">Play from start</button><a href="A Journey in Paper.jpg">Trip poster</a><a href="watch.html?film=720" target="_blank" rel="noopener">720p film ↗</a><select id="quality" aria-label="Playback quality"><option value="auto">Auto HD</option><option value="1080">1080p</option><option value="720">720p</option></select><label><input id="map" type="checkbox" checked> Include map transitions</label></div>
+</section>
+<aside><div class="side"><div class="selector"><strong>Itinerary</strong><select id="filter" aria-label="Filter by trip"><option value="all">All chapters</option><option value="winter">Winter road trip</option><option value="summer">Summer road trip</option><option value="tamu">Campus returns</option><option value="part1">Part I · Dallas</option><option value="part2">Part II · D.C. to Orlando</option><option value="part3">Part III · Brenham</option><option value="part4">Part IV · Nashville to Atlanta</option><option value="part5">Part V · New Orleans to Utah</option></select></div><nav id="route" aria-label="Film chapters"></nav></div></aside>
+</div>
+<section class="drives" aria-label="Road trips"><article class="drive">
+    <div><span>Via Durham</span><h2>Winter road trip</h2></div>
+    <div class="actions"><button type="button" id="winter" aria-label="Play the winter road trip in the film">▶&nbsp; Play</button>
+    <a href="watch.html?film=winter" target="_blank" rel="noopener" aria-label="Open the winter road trip film">Clip ↗</a>
+    <a href="Winter Road Trip.png" target="_blank" rel="noopener" aria-label="Open the winter road trip map">Map ↗</a></div>
+    </article>
+<article class="drive">
+    <div><span>Via Las Vegas</span><h2>Summer road trip</h2></div>
+    <div class="actions"><button type="button" id="summer" aria-label="Play the summer road trip in the film">▶&nbsp; Play</button>
+    <a href="watch.html?film=summer" target="_blank" rel="noopener" aria-label="Open the summer road trip film">Clip ↗</a>
+    <a href="Summer Road Trip.png" target="_blank" rel="noopener" aria-label="Open the summer road trip map">Map ↗</a></div>
+    </article></section>
+<div class="albumhead row"><h2>Postcards &amp; soundtracks</h2><small>Select a postcard to play the scene or open the full-size still.</small></div>
+<div id="cards"></div>
+<footer><span>TEXAS A&amp;M  ·  COLLEGE STATION, TX</span><span>Routes are approximate.</span></footer></main>
+<script src="player/hls.min.js"></script><script src="player/play.js"></script>
+<script>
+const routes={"winter":[18,21],"summer":[26,34]},data=[{"id":8,"n":0,"c":"A Journey in Paper","e":"USA","t":0.0,"land":0.0,"origin":"","how":"Opening","score":"The opening theme"},{"id":10,"n":0,"c":"Texas A&M","e":"College Station, TX","t":4.791666666666667,"land":5.583333333333333,"origin":"A Journey in Paper","how":"Page turn","score":"The campus theme","part":1},{"id":11,"n":1,"c":"Dallas","e":"Texas","t":8.666666666666666,"land":11.666666666666666,"origin":"Texas A&M","img":"Postcards/01 - Dallas.jpg","how":"Road trip","score":"Western swing","part":1},{"id":10,"n":0,"c":"Texas A&M","e":"College Station, TX","t":20.375,"land":23.375,"origin":"Dallas","how":"Road trip","score":"The campus theme","part":1},{"id":3,"n":2,"c":"Washington, D.C.","e":"National Mall","t":24.875,"land":28.208333333333332,"origin":"Texas A&M","img":"Postcards/02 - Washington DC.jpg","how":"Flight","score":"Ceremonial brass","part":2},{"id":10,"n":0,"c":"Texas A&M","e":"College Station, TX","t":38.416666666666664,"land":41.75,"origin":"Washington, D.C.","how":"Flight","score":"The campus theme","part":2},{"id":0,"n":3,"c":"Houston","e":"Texas","t":43.25,"land":46.25,"origin":"Texas A&M","img":"Postcards/03 - Houston.jpg","how":"Road trip","score":"Space-age synths","part":2},{"id":2,"n":4,"c":"Orlando","e":"Florida","t":55.333333333333336,"land":58.666666666666664,"origin":"Houston","img":"Postcards/04 - Orlando.jpg","how":"Flight","score":"Storybook orchestra","part":2},{"id":10,"n":0,"c":"Texas A&M","e":"College Station, TX","t":68.08333333333333,"land":71.41666666666667,"origin":"Orlando","how":"Flight","score":"The campus theme","part":2},{"id":28,"n":5,"c":"Brenham","e":"Texas","t":72.91666666666667,"land":75.91666666666667,"origin":"Texas A&M","img":"Postcards/05 - Brenham.jpg","how":"Road trip","score":"Woodwinds & cicadas","part":3},{"id":10,"n":0,"c":"Texas A&M","e":"College Station, TX","t":84.45833333333333,"land":87.45833333333333,"origin":"Brenham","how":"Road trip","score":"The campus theme","part":3},{"id":16,"n":6,"c":"Nashville","e":"Tennessee","t":88.95833333333333,"land":92.29166666666667,"origin":"Texas A&M","img":"Postcards/06 - Nashville.jpg","how":"Flight","score":"Country two-step","part":4},{"id":10,"n":0,"c":"Texas A&M","e":"College Station, TX","t":101.33333333333333,"land":104.66666666666667,"origin":"Nashville","how":"Flight","score":"The campus theme","part":4},{"id":12,"n":7,"c":"Monterey Coast","e":"California","t":106.16666666666667,"land":109.5,"origin":"Texas A&M","img":"Postcards/07 - Monterey Coast.jpg","how":"Flight","score":"Bossa nova & Pacific surf","part":4},{"id":13,"n":8,"c":"San Francisco","e":"California","t":119.04166666666667,"land":122.04166666666667,"origin":"Monterey Coast","img":"Postcards/08 - San Francisco.jpg","how":"Road trip","score":"Acoustic soft rock","part":4},{"id":10,"n":0,"c":"Texas A&M","e":"College Station, TX","t":132.08333333333334,"land":135.41666666666666,"origin":"San Francisco","how":"Flight","score":"The campus theme","part":4},{"id":24,"n":9,"c":"San Antonio","e":"Texas","t":136.91666666666666,"land":139.91666666666666,"origin":"Texas A&M","img":"Postcards/09 - San Antonio.jpg","how":"Road trip","score":"Tejano accordion","part":4},{"id":10,"n":0,"c":"Texas A&M","e":"College Station, TX","t":148.70833333333334,"land":151.70833333333334,"origin":"San Antonio","how":"Road trip","score":"The campus theme","part":4},{"id":25,"n":10,"c":"Hot Springs","e":"Colorado","t":153.20833333333334,"land":156.875,"origin":"Texas A&M","img":"Postcards/10 - Hot Springs.jpg","how":"Road trip","score":"Fireside piano & spring water","part":4},{"id":26,"n":11,"c":"Durham","e":"North Carolina","t":166.5,"land":170.16666666666666,"origin":"Hot Springs","img":"Postcards/11 - Durham.jpg","how":"Road trip","score":"Chapel organ","part":4},{"id":27,"n":12,"c":"Atlanta","e":"Georgia","t":178.875,"land":181.875,"origin":"Durham","img":"Postcards/12 - Atlanta.jpg","how":"Road trip","score":"Southern funk","part":4},{"id":10,"n":0,"c":"Texas A&M","e":"College Station, TX","t":190.58333333333334,"land":193.58333333333334,"origin":"Atlanta","how":"Road trip","score":"The campus theme","part":4},{"id":1,"n":13,"c":"New Orleans","e":"Louisiana","t":195.08333333333334,"land":198.75,"origin":"Texas A&M","img":"Postcards/13 - New Orleans.jpg","how":"Road trip","score":"Second-line brass","part":5},{"id":10,"n":0,"c":"Texas A&M","e":"College Station, TX","t":209.16666666666666,"land":212.83333333333334,"origin":"New Orleans","how":"Road trip","score":"The campus theme","part":5},{"id":17,"n":14,"c":"Austin","e":"Texas","t":214.33333333333334,"land":217.33333333333334,"origin":"Texas A&M","img":"Postcards/14 - Austin.jpg","how":"Road trip","score":"Electric Texas blues","part":5},{"id":10,"n":0,"c":"Texas A&M","e":"College Station, TX","t":226.04166666666666,"land":229.04166666666666,"origin":"Austin","how":"Road trip","score":"The campus theme","part":5},{"id":20,"n":15,"c":"Garden of the Gods","e":"Colorado","t":230.54166666666666,"land":234.20833333333334,"origin":"Texas A&M","img":"Postcards/15 - Garden of the Gods.jpg","how":"Road trip","score":"Acoustic folk","part":5},{"id":14,"n":16,"c":"Denver","e":"Colorado","t":242.91666666666666,"land":245.91666666666666,"origin":"Garden of the Gods","img":"Postcards/16 - Denver.jpg","how":"Road trip","score":"Railway swing","part":5},{"id":4,"n":17,"c":"Rocky Mountains","e":"Colorado","t":255.5,"land":258.5,"origin":"Denver","img":"Postcards/17 - Rocky Mountains.jpg","how":"Road trip","score":"Songbirds & running water","part":5},{"id":5,"n":18,"c":"Arches National Park","e":"Utah","t":268.2916666666667,"land":271.9583333333333,"origin":"Rocky Mountains","img":"Postcards/18 - Arches National Park.jpg","how":"Road trip","score":"Western guitar & echoes","part":5},{"id":21,"n":19,"c":"Antelope Canyon","e":"Arizona","t":281.5416666666667,"land":285.2083333333333,"origin":"Arches National Park","img":"Postcards/19 - Antelope Canyon.jpg","how":"Road trip","score":"Harp & canyon echoes","part":5},{"id":6,"n":20,"c":"Horseshoe Bend","e":"Arizona","t":295.4583333333333,"land":298.4583333333333,"origin":"Antelope Canyon","img":"Postcards/20 - Horseshoe Bend.jpg","how":"Road trip","score":"Cello on the river","part":5},{"id":22,"n":21,"c":"Grand Canyon","e":"Arizona","t":308.625,"land":312.2916666666667,"origin":"Horseshoe Bend","img":"Postcards/21 - Grand Canyon.jpg","how":"Road trip","score":"Orchestral panorama","part":5},{"id":15,"n":22,"c":"Las Vegas","e":"Nevada","t":321.5833333333333,"land":325.25,"origin":"Grand Canyon","img":"Postcards/22 - Las Vegas.jpg","how":"Road trip","score":"Casino swing, dice & coins","part":5},{"id":10,"n":0,"c":"Texas A&M","e":"College Station, TX","t":336.4166666666667,"land":340.0833333333333,"origin":"Las Vegas","how":"Road trip","score":"The campus theme","part":5},{"id":7,"n":23,"c":"Los Angeles","e":"California","t":342.0416666666667,"land":345.375,"origin":"Texas A&M","img":"Postcards/23 - Los Angeles.jpg","how":"Flight","score":"West Coast pop","part":5},{"id":10,"n":0,"c":"Texas A&M","e":"College Station, TX","t":355.0,"land":358.3333333333333,"origin":"Los Angeles","how":"Flight","score":"The campus theme","part":5},{"id":29,"n":24,"c":"Bloomington","e":"Indiana","t":359.8333333333333,"land":363.5,"origin":"Texas A&M","img":"Postcards/24 - Bloomington.jpg","how":"Road trip","score":"Autumn folk","part":5},{"id":10,"n":0,"c":"Texas A&M","e":"College Station, TX","t":372.2083333333333,"land":375.875,"origin":"Bloomington","how":"Road trip","score":"The campus theme","part":5},{"id":18,"n":25,"c":"Chicago","e":"Illinois","t":377.375,"land":380.7083333333333,"origin":"Texas A&M","img":"Postcards/25 - Chicago.jpg","how":"Flight","score":"Late-night saxophone","part":5},{"id":10,"n":0,"c":"Texas A&M","e":"College Station, TX","t":390.25,"land":393.5833333333333,"origin":"Chicago","how":"Flight","score":"The campus theme","part":5},{"id":30,"n":26,"c":"Jackson","e":"Wyoming","t":395.0833333333333,"land":398.4166666666667,"origin":"Texas A&M","img":"Postcards/26 - Jackson.jpg","how":"Flight","score":"Western harmonica","part":5},{"id":23,"n":27,"c":"Grand Teton","e":"Wyoming","t":407.2083333333333,"land":410.2083333333333,"origin":"Jackson","img":"Postcards/27 - Grand Teton.jpg","how":"Road trip","score":"Crystal tones on ice","part":5},{"id":19,"n":28,"c":"Salt Lake City","e":"Utah","t":420.7916666666667,"land":424.4583333333333,"origin":"Grand Teton","img":"Postcards/28 - Salt Lake City.jpg","how":"Road trip","score":"Bells & strings","part":5},{"id":10,"n":0,"c":"Texas A&M","e":"College Station, TX","t":435.5833333333333,"land":440.75,"origin":"Salt Lake City (SLC)","how":"Flight","score":"The campus theme","part":5},{"id":9,"n":0,"c":"See You Next Time","e":"USA","t":445.625,"land":446.4166666666667,"origin":"Texas A&M","how":"Page turn","score":"The homecoming theme"}], el=k=>document.getElementById(k),v=el('film'),nav=el('route'),sel=el('filter')
+const cinema=paperPlayer(v,'main',el('quality'))
+let last=-1,buttons=[],order=data.map((s,i)=>i).filter(i=>data[i].n||i==0||i==1||i>=data.length-2)
+const mark=s=>s.n?String(s.n).padStart(2,'0'):s.id==10?'A&amp;M':s.id>30?'✈':s.id==8?'I':'II'
+const campus=i=>data[i].id==10 && i>1
+function play(i,drive=false){
+ const s=data[i]
+ cinema.seek((drive||el('map').checked||i===0?s.t:s.land)+.005)
+ if (v.getBoundingClientRect().top<0) v.scrollIntoView({block:'start'})
+ update()
+}
+function list(){
+ nav.replaceChildren();buttons=[]
+ data.forEach((s,i)=>{
+ const f=sel.value
+ if(!(f=='all'||(routes[f]&&i>=routes[f][0]&&i<=routes[f][1])||(f=='tamu'&&campus(i))||s.part&&'part'+s.part===f))return
+ const b=document.createElement('button')
+ b.className='row';b.innerHTML='<span class="seal">'+mark(s)+'</span><span><b>'+(campus(i)?'Back to Texas A&amp;M':s.c)+'</b><small>'+(campus(i)?'From '+s.origin:s.how)+'</small></span><span class="go" aria-hidden="true">▶</span>'
+ b.onclick=()=>play(i);buttons[i]=b;nav.append(b)
+ })
+ last=-1;nav.scrollTop=0;update()
+}
+function update(){
+ const t=cinema.clock()
+ let i=0
+ while(i+1<data.length&&data[i+1].t<=t+.002)i++
+ const s=data[i]
+ el('title').textContent=(i>1 && t<s.land && s.id!=9)?s.origin+' → '+s.c:s.c
+ el('caption').textContent=(s.n?'Stop '+mark(s)+' · ':'')+(t<s.land?s.how:s.e)
+ el('track').textContent='♫  '+s.score
+ if(last===i)return
+ if(buttons[last])buttons[last].removeAttribute('aria-current')
+ last=i
+ el('back').disabled=i===0;el('next').disabled=i===data.length-1
+ const b=buttons[i]
+ if(!b)return
+ b.setAttribute('aria-current','true')
+ const r=b.getBoundingClientRect(),z=nav.getBoundingClientRect()
+ if(r.bottom>z.bottom||r.top<z.top)nav.scrollTop+=r.top-z.top-nav.clientHeight*.27
+}
+data.forEach((s,i)=>{
+ if(!s.n)return
+ const card=document.createElement('article')
+ card.className='rack'
+ card.innerHTML='<button aria-label="Play '+s.c+'"><img loading="lazy" alt="'+s.c+'" src="'+s.img+'"></button><div><b>'+mark(s)+' '+s.c+'</b><a href="'+s.img+'" target="_blank" rel="noopener">Still ↗</a></div><small>'+s.score+'</small>'
+ card.querySelector('button').onclick=()=>play(i);el('cards').append(card)
+})
+for(const [key,[begin,end]] of Object.entries(routes)){
+ el(key).onclick=()=>{sel.value=key;list();play(begin,true)}
+}
+function step(d){
+ const bounds=routes[sel.value]
+ if(bounds&&last+d>=bounds[0]&&last+d<=bounds[1]){play(last+d);return}
+ if(bounds){sel.value='all';list()}
+ play(d<0?(order.filter(i=>i<last).pop()??0):(order.find(i=>i>last)??data.length-1))
+}
+el('back').onclick=()=>step(-1)
+el('next').onclick=()=>step(1)
+el('restart').onclick=()=>{sel.value='all';list();play(0)}
+sel.onchange=list;v.ontimeupdate=update;v.onseeked=update;list()
+</script></body></html>
