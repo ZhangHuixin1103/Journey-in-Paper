@@ -27,98 +27,107 @@
       })]);
     return {images};
   }
-  // Local Foley: filtered air for steam, paper, river wash and passing tyres.
-  function ambience(key){
-    const A=window.AudioContext||window.webkitAudioContext;
-    if(!A)return null;
-    const ctx=new A(),master=ctx.createGain(),buf=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);
-    master.gain.value=0;master.connect(ctx.destination);
-    const samples=buf.getChannelData(0);
-    for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
-    function air(freq,sharp,pan){
-      const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
-      src.buffer=buf;src.loop=true;gain.gain.value=0;
-      filter.type='bandpass';filter.frequency.value=freq;filter.Q.value=sharp;
-      const field=ctx.createStereoPanner?.();
-      src.connect(filter);filter.connect(gain);
-      if(field){field.pan.value=pan;gain.connect(field);field.connect(master)}else gain.connect(master);
-      src.start(0,Math.random()*2);
-      return (v,f=freq,p=pan)=>{
-        const n=ctx.currentTime;
-        gain.gain.setTargetAtTime(v,n,.047);filter.frequency.setTargetAtTime(f,n,.08);
-        if(field)field.pan.setTargetAtTime(p,n,.1)
-      };
+  // Each walk gets just one local audio asset. Native media playback keeps
+  // the pitch steady at all three speeds and works from file: as well as Pages.
+  function soundtrack(s){
+    const a=new Audio();
+    const src=new URL(s.key+'.m4a',folder);
+    src.searchParams.set('v',script.dataset.rev);
+    a.preload='auto';
+    a.preservesPitch=true;
+    a.volume=film.volume;
+    a.muted=s.muted;
+    a.src=src.href;
+    let available=true,stamp=0,requested=false,holdUntil=0;
+    let pending=null,local=null;
+    function failed(){
+      if(session!==s)return;
+      available=false;a.pause();
+      sound.textContent='No audio';sound.disabled=true;
+      sound.setAttribute('aria-label','Soundtrack unavailable');
     }
-    const wind=air(470,.82,-.48),low=air(126,1.65,.31),high=air(1660,.72,.73),heel=air(285,.65,0);
-    const call=key==='rocky'?air(3160,51,-.4):null;
-    let step=0,fold=-1;
-    const wave=u=>.5+.5*Math.sin(u),pulse=u=>Math.exp(-u*u);
-    function set(active,muted){
-      master.gain.setTargetAtTime(active&&!muted?max(0,film.volume)*.56:0,ctx.currentTime,.035);
-      if(active&&ctx.state==='suspended')ctx.resume().catch(()=>{});
-    }
-    function draw(t,story){
-      const p=story.route(t),a=story.route(max(t-.15,0)),v=min(1,Math.hypot(p.x-a.x,p.z-a.z)*6);
-      const ride=p.pose==='ride'||p.pose==='pov';
-      const beat=story.footstep;
-      if(key==='orlando'){
-        const steam=pulse((t-6.05)/2.16),foam=.22*pulse((t-56)/1.5)*wave(t*32);
-        wind(.058,397+91*Math.sin(t*.73));low(.087+.18*steam,129);
-        high(.013+foam+.145*steam*(.25+.75*wave(5.3*t)),1560+400*wave(t*2),Math.tanh(7-t)*.63)
-      }else if(key==='river'){
-        wind(.096+.06*wave(t*2.48),597+264*wave(t*3.19));
-        low(.074+.26*pulse((t-36)/2.2)+(ride?.135:0),108+12*wave(t));
-        high(.025+.036*wave(t*4.92)+(ride?.026:0),1260+610*wave(t*1.68))
-      }else if(key==='hollywood'){
-        const rush=pulse((t-86.62)/1.57),falls=pulse((t-50)/2.4),tunnel=pulse((t-75)/8);
-        const jaws=pulse((t-69)/.8)+pulse((t-76.3)/1.3)+pulse((t-80.45)/1.15);
-        const jets=pulse((t-54.6)/.63)+pulse((t-57.9)/.76);
-        wind(.06+.09*ride+.24*falls+.32*rush,536-274*tunnel+256*rush);
-        low(.12+.24*tunnel+.26*rush+.45*jaws*wave(t*40),94+41*wave(t*1.54)+92*jaws);
-        high(.012+.039*ride+.22*rush+.14*falls+.093*jets,1310+487*wave(t*2),.6*Math.sin(.63*t)+.36*jets*Math.sign(56-t))
-      }else if(key==='disney'){
-        const burst=story.fireworks.reduce((s,b)=>s+pulse((t-b-.22)/.156),0);
-        const wheels=pulse((t-story.coasterPeak)/2.68);
-        wind(.079+.05*wave(t*1.7)+.11*wheels,395+152*wave(t*2));
-        low(.088+.12*ride+.46*burst+.15*wheels,136+39*wave(3*t)-68*burst);
-        high(.02+.056*ride*wave(t*4)+.13*burst+.05*wheels,1170+461*wave(t*.84),.3*Math.sin(t))
-      }else if(key==='rocky'){
-        const water=pulse((t-4)/4)+pulse((t-72)/3.5)+.73*pulse((t-149)/4)+.45*pulse((t-175)/8);
-        const motor=ride&&t<109||t>127.6?min(1,v):0;
-        const ice=pulse((t-97)/17),valley=pulse((t-171)/11);
-        wind(.05+.049*wave(t*.83)+.061*ice,390+117*wave(.49*t),.43*Math.sin(t*.37));
-        low(.043+.26*motor,91+28*motor+9*wave(1.32*t));
-        high(.008+.092*water*(.87+.18*wave(t*12))+.016*valley,1230+430*wave(2*t),-.59+.2*Math.sin(t));
-        const bird=[36,41,51,57,76,105,118,156].reduce((s,b)=>s+pulse((t-b)/1.24),0);
-        const note=(t*2.94)%1;
-        call(.37*bird*(pulse((note-.19)/.142)+.67*pulse((note-.54)/.1)),
-          3140+678*Math.sin(note*6.2)+317*wave(17*t),.7*Math.sin(1.72*t));
-      }else{
-        const cars=.13+.75*pulse((t-31)/4.5)+.8*pulse((t-51)/4.1)+.45*pulse((t-136)/6);
-        const pass=((t/2.8)%1)*2-1;
-        wind(.047+.16*cars*pulse(pass*2.6),468-128*pass,.83*pass);
-        low(.117+.26*cars,150-52*pass);
-        high(.012+.058*cars*wave(t*2.58)+.097*pulse((t-92)/4.4)*wave(4*t),1330-467*pass)
-      }
-      if(Math.floor(beat)!==step){
-        step=Math.floor(beat);heel(ride?0:.283*v,step%2?301:256);
-      }else heel(0);
-      const now=story.cuts.reduce((i,x,j)=>t>=x?j:i,-1);
-      if(now!==fold){
-        fold=now;
-        if(now<0||t-story.cuts[now]>.14)return;
-        const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain(),n=ctx.currentTime;
-        s.buffer=buf;s.connect(f);f.connect(g);g.connect(master);f.type='bandpass';
-        f.frequency.setValueAtTime(870,n);f.frequency.exponentialRampToValueAtTime(3220,n+.26);
-        g.gain.value=0;g.gain.linearRampToValueAtTime(.07,n+.079);g.gain.exponentialRampToValueAtTime(.0001,n+.37);
-        s.start(n,.52,.4)
+    a.onerror=failed;
+    // Acquire playback permission in the opening click, before loading WebGL.
+    a.play().catch(()=>{});a.pause();
+    // Some static hosts ignore Range requests and report [0,0] as the
+    // seekable interval. Only on a jump there, cache this walk in memory.
+    async function cacheForSeek(){
+      pending=new AbortController();
+      stamp++;requested=false;a.pause();
+      try{
+        const response=await fetch(src,{signal:pending.signal});
+        if(!response.ok)throw Error('Audio unavailable');
+        const blob=await response.blob();
+        if(session!==s)return;
+        pending=null;
+        local=URL.createObjectURL(blob);
+        a.src=local;
+        a.playbackRate=s.speed;
+        if(s.playing)set(true,s.muted);
+        else seek(s.t)
+      }catch(e){
+        pending=null;
+        if(e.name!=='AbortError')failed();
       }
     }
-    return {set,draw,dispose:()=>ctx.close().catch(()=>{})};
+    function seek(t){
+      if(!available||pending)return;
+      // Do not advance the drawing during a cold audio start or a real seek.
+      // A failed/slow connection still has a bounded silent fallback.
+      holdUntil=performance.now()+((a.readyState<2||Math.abs(t-a.currentTime)>.05)?8000:350);
+      const seekable=a.seekable;
+      if(!local && src.protocol.startsWith('http') && a.readyState>=1 && t>.05 &&
+          (!seekable.length||seekable.end(seekable.length-1)<t-.04)){
+        cacheForSeek();return
+      }
+      a.currentTime=t;
+    }
+    function set(on,muted){
+      a.muted=muted;
+      if(!available||pending)return;
+      if(!on){
+        stamp++;requested=false;a.pause();return;
+      }
+      if(requested&&!a.paused)return;
+      const id=++stamp;
+      requested=true;
+      a.playbackRate=s.speed;
+      seek(s.t);
+      if(pending)return;
+      a.play().catch(e=>{
+        if(id!==stamp||session!==s)return;
+        requested=false;
+        if(e.name==='NotAllowedError'){
+          s.muted=true;
+          sound.textContent='Sound off';sound.setAttribute('aria-label','Unmute music and effects');
+        }else if(e.name!=='AbortError')failed()
+      });
+    }
+    return {set,seek,
+      speed(){a.playbackRate=s.speed},
+      time(t){
+        if(pending)return performance.now()<holdUntil?s.t:t;
+        if(!available||!requested)return t;
+        if(a.ended)return s.stage.story.duration;
+        // Hold the chosen frame during a seek. If a network request stalls,
+        // let the illustration continue, then rejoin at the current chapter.
+        if(a.seeking||a.readyState<2||a.paused){
+          if(performance.now()<holdUntil)return s.t;
+          return t;
+        }
+        const at=a.currentTime;
+        if(Math.abs(at-t)>.36){seek(t);return t}
+        return Math.max(s.t,at)
+      },
+      dispose(){
+        stamp++;pending?.abort();a.onerror=null;a.pause();a.removeAttribute('src');a.load();
+        if(local)URL.revokeObjectURL(local)
+      }
+    }
   }
   function paint(s){
     const story=s.stage.story,t=s.t,duration=story.duration;
-    s.stage.draw(t);s.sound?.draw(t,story);
+    s.stage.draw(t);
     el('timer').textContent=time(t)+' / '+time(duration);
     el('chapter').textContent=story.chapters.filter(c=>c[0]<=t).at(-1)[1];
     scrub.value=t;scrub.setAttribute('aria-valuetext',time(t)+' of '+time(duration));
@@ -126,29 +135,32 @@
   }
   function frame(s,ms){
     if(session!==s||!s.playing)return;
-    s.t=min(s.stage.story.duration,s.t+min(.12,max(0,(ms-s.last)/1000))*s.speed);
-    s.last=ms;paint(s);
+    const next=s.t+min(.12,max(0,(ms-s.last)*.001))*s.speed;
+    const frameTime=min(s.stage.story.duration,s.sound?.time(next)??next);
+    s.last=ms;
+    // The current frame is already on screen while the audio buffers.
+    if(frameTime!==s.t){s.t=frameTime;paint(s)}
     if(s.t>=s.stage.story.duration)return run(s,false);
     s.raf=requestAnimationFrame(next=>frame(s,next));
   }
   function run(s,on){
     if(!s?.stage)return;
     cancelAnimationFrame(s.raf);
-    if(on&&s.t>=s.stage.story.duration)s.t=0;
+    if(on&&s.t>=s.stage.story.duration){s.t=0;paint(s)}
     s.last=performance.now();s.playing=on;
     s.sound?.set(on,s.muted);play.textContent=on?'Pause':s.t===s.stage.story.duration?'Replay':'Play';
     if(on)s.raf=requestAnimationFrame(ms=>frame(s,ms));
   }
   function jump(t){
     const s=session;if(!s?.stage)return;
-    s.t=max(0,min(t,s.stage.story.duration));s.last=performance.now();paint(s);
+    s.t=max(0,min(t,s.stage.story.duration));s.last=performance.now();s.sound?.seek(s.t);paint(s);
     if(s.t===s.stage.story.duration||!s.playing)run(s,false);
   }
   function volume(){
     const s=session;
     if(!s)return;
     sound.hidden=!s.sound;sound.textContent=s.muted?'Sound off':'Sound on';
-    sound.setAttribute('aria-label',s.muted?'Unmute ambient sound':'Mute ambient sound');
+    sound.setAttribute('aria-label',s.muted?'Unmute music and effects':'Mute music and effects');
     s.sound?.set(s.playing,s.muted);
   }
   function exit(){
@@ -173,7 +185,7 @@
     notice.hidden=false;notice.textContent='Unfolding the paper…';replay.hidden=true;
     el('title').textContent=title;el('chapter').textContent='';el('timer').textContent='';
     scrub.value=0;play.textContent='Play';el('marks').replaceChildren();speed.textContent='1×';
-    try{s.sound=ambience(key)}catch{}
+    try{sound.disabled=false;s.sound=soundtrack(s)}catch{}
     volume();dialog.showModal();
     try{
       if(!load)load=assets().catch(e=>{load=null;throw e});
@@ -197,7 +209,7 @@
   screen.onclick=toggle;play.onclick=toggle;replay.onclick=toggle;
   speed.onclick=()=>{
     const s=session;if(!s)return;s.speed=s.speed===1?.5:s.speed===.5?1.5:1;
-    speed.textContent=s.speed+'×'
+    s.sound?.speed();speed.textContent=s.speed+'×'
   };
   sound.onclick=()=>{if(session){session.muted=!session.muted;volume()}};
   scrub.oninput=()=>jump(+scrub.value);
@@ -235,10 +247,48 @@
     badge.textContent='▶  '+(key==='disney'||key==='orlando'||key==='hollywood'?title:'Explore');
     badge.onclick=()=>open(key,title,badge);card.append(badge);
   }
+  // One schedule drives the cards and on-film buttons, including direct seeks.
+  // Route names are labels, not stops. Only the summer mountain stop gets a trail.
+  const hints=el('hints'),walks=new Map();
   for(const btn of document.querySelectorAll('.walk-link')){
-    const key=btn.dataset.walk,title=btn.querySelector('strong').textContent;
+    const key=btn.dataset.walk;
+    const title=key==='rocky'?'Rocky Mountain National Park':btn.querySelector('strong').textContent;
     btn.onclick=()=>open(key,title,btn);postcard(key,title);
+    const stop=data.findIndex((s,i)=>s.n && s.c===cities[key] &&
+      (key!=='rocky'||(i>=routes.summer[0] && i<=routes.summer[1])));
+    if(stop<0)continue;
+    const hint=document.createElement('button'),label=document.createElement('span');
+    hint.type='button';hint.className='walk-hint';hint.dataset.hint=key;
+    hint.style.setProperty('--ink',getComputedStyle(btn).getPropertyValue('--ink'));
+    hint.setAttribute('aria-haspopup','dialog');
+    hint.setAttribute('aria-label','Explore '+title+(key==='rocky'?'':' in '+cities[key]));
+    label.textContent=title;
+    hint.append(btn.querySelector('.stamp').cloneNode(true),btn.querySelector('.launch').cloneNode(true),label);
+    hint.onclick=()=>open(key,title,hint);
+    if(!walks.has(stop))walks.set(stop,{start:data[stop].land,end:data[stop+1].t,buttons:[]});
+    walks.get(stop).buttons.push(hint);
   }
-  // Only this summer postcard opens the trail, including on the undated site.
-  postcard('rocky','Rocky Mountain National Park');
+  let active;
+  function showHints(t){
+    let now;
+    for(const entry of walks.values())if(entry.start<=t && t<entry.end){now=entry;break}
+    if(active===now)return;
+    active=now;
+    hints.hidden=!now;
+    hints.replaceChildren(...(now?.buttons||[]));
+    if(now)hints.dataset.place=now.buttons[0].dataset.hint;
+  }
+  // Keep the hints on the actual frame being displayed. timeupdate alone
+  // can arrive a quarter of a second after an edit or the end of a map.
+  film.addEventListener('seeking',()=>showHints(-1));
+  film.addEventListener('emptied',()=>showHints(-1));
+  film.addEventListener('seeked',()=>showHints(film.currentTime));
+  if(film.requestVideoFrameCallback){
+    function nextFrame(ms,info){
+      if(!film.seeking)showHints(info.mediaTime);
+      film.requestVideoFrameCallback(nextFrame);
+    }
+    film.requestVideoFrameCallback(nextFrame);
+  }else film.addEventListener('timeupdate',()=>{if(!film.seeking)showHints(film.currentTime)});
+  if(film.readyState>=2)showHints(film.currentTime);
 })();
