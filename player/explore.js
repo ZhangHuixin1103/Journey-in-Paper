@@ -237,14 +237,14 @@
   expand.hidden=!document.fullscreenEnabled;
   expand.onclick=()=>{(document.fullscreenElement?document.exitFullscreen():el('box').requestFullscreen()).catch(()=>{})};
   film.addEventListener('play',()=>{if(session)film.pause()});
-  const cities={orlando:'Orlando',disney:'Orlando',hollywood:'Los Angeles',river:'San Antonio',vegas:'Las Vegas',rocky:'Rocky Mountains'};
-  function postcard(key,title){
-    const card=[...document.querySelectorAll('.rack')].find(a=>a.querySelector('img').alt===cities[key]);
+  const fullNames={river:'San Antonio River Walk',rocky:'Rocky Mountain National Park',vegas:'Las Vegas Strip'};
+  function postcard(key,city,title,accessibleName){
+    const card=[...document.querySelectorAll('.rack')].find(a=>a.querySelector('img').alt===city);
     if(!card)return;
     const badge=document.createElement('button');badge.className='walk-badge';
-    badge.setAttribute('aria-label','Explore '+title+(key==='rocky'?'':' in '+cities[key]));
+    badge.setAttribute('aria-label',accessibleName);
     badge.setAttribute('aria-haspopup','dialog');badge.dataset.tour=key;
-    badge.textContent='▶  '+(key==='disney'||key==='orlando'||key==='hollywood'?title:'Explore');
+    badge.textContent='▶  '+title;
     badge.onclick=()=>open(key,title,badge);card.append(badge);
   }
   // One schedule drives the cards and on-film buttons, including direct seeks.
@@ -252,16 +252,18 @@
   const hints=el('hints'),walks=new Map();
   for(const btn of document.querySelectorAll('.walk-link')){
     const key=btn.dataset.walk;
-    const title=key==='rocky'?'Rocky Mountain National Park':btn.querySelector('strong').textContent;
-    btn.onclick=()=>open(key,title,btn);postcard(key,title);
-    const stop=data.findIndex((s,i)=>s.n && s.c===cities[key] &&
+    const city=btn.querySelector('small').textContent;
+    const title=fullNames[key]||btn.querySelector('strong').textContent;
+    const accessibleName='Play '+(fullNames[key]||title+' in '+city);
+    btn.onclick=()=>open(key,title,btn);postcard(key,city,title,accessibleName);
+    const stop=data.findIndex((s,i)=>s.n && s.c===city &&
       (key!=='rocky'||(i>=routes.summer[0] && i<=routes.summer[1])));
     if(stop<0)continue;
     const hint=document.createElement('button'),label=document.createElement('span');
     hint.type='button';hint.className='walk-hint';hint.dataset.hint=key;
     hint.style.setProperty('--ink',getComputedStyle(btn).getPropertyValue('--ink'));
     hint.setAttribute('aria-haspopup','dialog');
-    hint.setAttribute('aria-label','Explore '+title+(key==='rocky'?'':' in '+cities[key]));
+    hint.setAttribute('aria-label',accessibleName);
     label.textContent=title;
     hint.append(btn.querySelector('.stamp').cloneNode(true),btn.querySelector('.launch').cloneNode(true),label);
     hint.onclick=()=>open(key,title,hint);
